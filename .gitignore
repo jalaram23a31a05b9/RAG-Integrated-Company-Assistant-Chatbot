@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars*
+*.db*
+*.sqlite*
+*.log
+.DS_Store
+
+# Binary output restored from the versioned assets folder
+/public/images/*.webp
+/docs/workflow.png
+/docs/Vennora_Packs.pdf
+/docs/Vennora_Packs.pptx
+/docs/Vennora_Test_Report.pdf

@@ -1,0 +1,33 @@
+200 /api/products
+200 /api/policies
+RET-01 1 Request a standard return through day 7, inclusive. Delivery in India is day 0. The item must be unused with original tags attached. Approval depends on inspection.
+200 /
+200 /admin
+200 /policies
+200 /products/campus
+200 /about
+200 /products
+200 /contact
+200 /products/metro
+200 /products/loop
+200 /help
+200 /products/zip
+200 /products/fold
+200 /products/ridge
+401 /api/admin/policies
+200 /api/chat/new
+200 /api/chat
+Naa bag 5 rojula mundu vachindi. Return cheyocha? => Workers AI Meeru inka 7 rojula return gaduvulone unnaru. Bag vaadakunda, original tags alage unnaya? [ '/policies?version=1#RET-01' ]
+200 /api/chat
+Avunu, vaadaledu. Tags unnayi. => Workers AI Meeru 7 rojullo return request pettachu. Final approval bag inspection meeda depend avuthundi. [ '/policies?version=1#RET-01' ]
+200 /api/chat
+Refund eppudu vasthundi? => Workers AI Inspection lo return approve ayyaka, mee original payment method ki refund raavadaniki 5–7 business days paduthundi. Pickup leda delivery nundi kaadu. [ '/policies?version=1#REF-01' ]
+200 /api/chat
+నా రిఫండ్ ఎప్పుడు వస్తుంది? => Workers AI తనిఖీ తర్వాత రిటర్న్ ఆమోదించిన తేదీ నుంచి 5–7 పనిదినాల్లో అసలు చెల్లింపు పద్ధతికే రిఫండ్ వస్తుంది. పికప్ లేదా డెలివరీ తేదీ నుంచి కాదు. [ '/policies?version=1#REF-01' ]
+200 /api/chat
+How much is shipping for a ₹999 cart? => Workers AI Standard shipping within India is free. Your discounted subtotal reaches ₹999. [ '/policies?version=1#SHIP-01' ]
+200 /api/chat
+Do you give student discounts? => Policy search mode I can’t confirm that from our published information. You can ask for a review using the demo support form. []
+200 /api/chat/new
+200 /api/tickets
+Verified AI-assisted answers: 5 / 5 supported questions

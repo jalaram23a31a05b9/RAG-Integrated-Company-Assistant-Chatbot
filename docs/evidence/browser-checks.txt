@@ -1,0 +1,37 @@
+Vennora Packs, 13 December 2026
+Chrome interaction checks against the published workers.dev origin
+Synthetic data only
+
+Desktop 1440 x 960
+- Loaded the brand, hero image and four featured products. Zero broken images in the observed view.
+- Ask Tara opened a floating panel. Enter submitted the question.
+- The Romanized Telugu day-five question produced a Workers AI response and a RET-01 link.
+- Helpful showed Saved. Following the source focused RET-01 on the version 1 policy page.
+- Reopening Tara preserved the question. The follow-up continued the case.
+
+Mobile emulation 390 x 844
+- The panel used the full screen. The follow-up cited inspection in Romanized Telugu.
+- New chat cleared the previous exchange. The close control returned to the page.
+- Products search for laptop gave two results. Metro showed the 15.6-inch sleeve.
+- The item action added Metro context. The answer linked to /products/metro.
+- Contact showed no summary field before Create demo ticket.
+- The editable summary and Confirm submission button appeared on request.
+- A synthetic issue returned one ticket and Refresh showed Open.
+- A separate session's ticket read returned HTTP 404. The reference is omitted here.
+
+Desktop 1018 x 666
+- Rechecked the final deployed site. The Telugu refund suggestion produced a Workers AI answer.
+- The versioned citation focused REF-01. Switching the policy language to Telugu showed the same terms.
+- The user-facing home page was restored and the viewport override was reset.
+
+Additional live API checks
+- GET /api/admin/policies and an unauthenticated POST /api/admin/draft returned 401.
+- GET /api/policies/RET-01/1 returned 200. Version 2 returned 404.
+- No live draft was created or published.
+
+Administrator follow-up
+- The owner signed in on the live site and opened the editor for seven policies.
+- The private draft and publication controls and the ticket status selector were visible.
+- Sign-out returned to the login screen. Live policies and ticket statuses were left unchanged.
+
+These are browser observations. They do not constitute an assistive-technology or cross-browser certification.

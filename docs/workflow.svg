@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1800" height="1370" viewBox="0 0 1800 1370" role="img" aria-labelledby="title description" font-family="Inter,Arial,sans-serif"><title id="title">Vennora Packs • How Tara answers a question</title><desc id="description">A published policy feeds both public pages and retrieval. The Worker validates model selections and falls back to approved search results when needed. Only a confirmed form can save a demo ticket.</desc>
+<defs><marker id="normal" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L8 4.5 0 9Z" fill="#237058"/></marker><marker id="alt" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L8 4.5 0 9Z" fill="#ad4a1b"/></marker></defs>
+<rect width="1800" height="1370" fill="#fafbf7"/><rect width="1800" height="155" fill="#123f33"/>
+<text x="72" y="51" font-size="18" font-weight="700" fill="#ffb574" letter-spacing="2.3">VENNORA PACKS     /     CUSTOMER SUPPORT</text>
+<text x="70" y="116" font-size="49" font-weight="700" fill="white" letter-spacing="-1.8">How Tara answers a question</text>
+<text x="1728" y="70" font-size="21" font-weight="700" fill="white" text-anchor="end">Cloudflare Workers  ·  D1  ·  Workers AI</text>
+<text x="1728" y="108" font-size="18" font-weight="400" fill="#d1e6dc" text-anchor="end">Demo deployment    /    13 December 2026</text>
+<rect x="72" y="202" width="442" height="148" rx="20" fill="#ffffff" stroke="#ceddd3" stroke-width="2"/>
+<text x="95" y="244" font-size="25" font-weight="700" fill="#123f33" letter-spacing="-.65">Protected admin area</text>
+<text x="95" y="282" font-size="19" font-weight="400" fill="#466459" >Edit a private draft, then publish.</text>
+<text x="95" y="311" font-size="19" font-weight="400" fill="#466459" >Only signed-in admins can publish.</text>
+<rect x="632" y="202" width="536" height="148" rx="20" fill="#123f33" stroke="#123f33" stroke-width="2"/>
+<text x="655" y="244" font-size="25" font-weight="700" fill="#ffffff" letter-spacing="-.65">D1  ·  Active records</text>
+<text x="655" y="282" font-size="19" font-weight="400" fill="#e7f4eb" >Latest effective publication per policy ID,</text>
+<text x="655" y="311" font-size="19" font-weight="400" fill="#e7f4eb" >plus the product catalogue and company facts.</text>
+<rect x="1286" y="202" width="442" height="148" rx="20" fill="#ffffff" stroke="#ceddd3" stroke-width="2"/>
+<text x="1309" y="244" font-size="25" font-weight="700" fill="#123f33" letter-spacing="-.65">Website and Help Centre</text>
+<text x="1309" y="282" font-size="19" font-weight="400" fill="#466459" >The next read uses the new version.</text>
+<text x="1309" y="311" font-size="19" font-weight="400" fill="#466459" >Old citations still open their source.</text>
+<path d="M516 277 H622" fill="none" stroke="#237058" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#normal)"/>
+<path d="M1170 277 H1276" fill="none" stroke="#237058" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#normal)"/>
+<path d="M1092 352 V466" fill="none" stroke="#237058" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#normal)"/>
+<text x="1109" y="415" font-size="17" font-weight="700" fill="#237058" >Published records only</text>
+<text x="72" y="419" font-size="17" font-weight="700" fill="#237058" letter-spacing="2.2">CUSTOMER CONVERSATION</text>
+<rect x="72" y="476" width="337" height="173" rx="20" fill="#e3f1e8" stroke="#b2d5c3" stroke-width="2"/>
+<text x="95" y="518" font-size="25" font-weight="700" fill="#123f33" letter-spacing="-.65">Customer and chat</text>
+<text x="95" y="556" font-size="19" font-weight="400" fill="#254c40" >Ask in English, Telugu or</text>
+<text x="95" y="585" font-size="19" font-weight="400" fill="#254c40" >Romanized Telugu, with</text>
+<text x="95" y="614" font-size="19" font-weight="400" fill="#254c40" >optional product context.</text>
+<rect x="507" y="476" width="337" height="173" rx="20" fill="#ffffff" stroke="#ceddd3" stroke-width="2"/>
+<text x="530" y="518" font-size="25" font-weight="700" fill="#123f33" letter-spacing="-.65">Backend  ·  Worker</text>
+<text x="530" y="556" font-size="19" font-weight="400" fill="#466459" >Check input, rate and session.</text>
+<text x="530" y="585" font-size="19" font-weight="400" fill="#466459" >Keep structured facts for</text>
+<text x="530" y="614" font-size="19" font-weight="400" fill="#466459" >short follow-ups.</text>
+<rect x="942" y="476" width="337" height="173" rx="20" fill="#ffffff" stroke="#ceddd3" stroke-width="2"/>
+<text x="965" y="518" font-size="25" font-weight="700" fill="#123f33" letter-spacing="-.65">Retrieve and rank</text>
+<text x="965" y="556" font-size="19" font-weight="400" fill="#466459" >Match keywords, synonyms</text>
+<text x="965" y="585" font-size="19" font-weight="400" fill="#466459" >and context. Send only the</text>
+<text x="965" y="614" font-size="19" font-weight="400" fill="#466459" >relevant records to the model.</text>
+<rect x="1377" y="476" width="351" height="173" rx="20" fill="#123f33" stroke="#123f33" stroke-width="2"/>
+<text x="1400" y="518" font-size="25" font-weight="700" fill="#ffffff" letter-spacing="-.65">Workers AI</text>
+<text x="1400" y="556" font-size="19" font-weight="400" fill="#e7f4eb" >Select intent, fact keys,</text>
+<text x="1400" y="585" font-size="19" font-weight="400" fill="#e7f4eb" >missing details, approved</text>
+<text x="1400" y="614" font-size="19" font-weight="400" fill="#e7f4eb" >wording and source IDs.</text>
+<path d="M411 561 H497" fill="none" stroke="#237058" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#normal)"/>
+<path d="M846 561 H932" fill="none" stroke="#237058" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#normal)"/>
+<path d="M1281 561 H1367" fill="none" stroke="#237058" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#normal)"/>
+<path d="M1424 650 V708 H685 V777" fill="none" stroke="#237058" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#normal)"/>
+<text x="798" y="696" font-size="17" font-weight="700" fill="#237058" >Structured result</text>
+<path d="M1613 650 V776" fill="none" stroke="#ad4a1b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#alt)"/>
+<text x="1630" y="705" font-size="17" font-weight="700" fill="#ad4a1b" >Failure</text>
+<path d="M1187 650 V682 Q1187 686 1191 688 C1211 695 1211 721 1191 728 Q1187 730 1187 734 V777" fill="none" stroke="#ad4a1b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#alt)"/>
+<text x="1201" y="759" font-size="17" font-weight="700" fill="#ad4a1b" >No match</text>
+<rect x="72" y="787" width="337" height="175" rx="20" fill="#123f33" stroke="#123f33" stroke-width="2"/>
+<text x="95" y="829" font-size="25" font-weight="700" fill="#ffffff" letter-spacing="-.65">Cited answer</text>
+<text x="95" y="867" font-size="19" font-weight="400" fill="#e7f4eb" >Show the decision first, then</text>
+<text x="95" y="896" font-size="19" font-weight="400" fill="#e7f4eb" >the next step and the link.</text>
+<text x="95" y="925" font-size="19" font-weight="400" fill="#e7f4eb" >Example · Returns, RET-01 v1</text>
+<rect x="507" y="787" width="337" height="175" rx="20" fill="#e3f1e8" stroke="#b2d5c3" stroke-width="2"/>
+<text x="530" y="829" font-size="25" font-weight="700" fill="#123f33" letter-spacing="-.65">Validate the rule</text>
+<text x="530" y="867" font-size="19" font-weight="400" fill="#254c40" >Check IDs, facts, IST dates</text>
+<text x="530" y="896" font-size="19" font-weight="400" fill="#254c40" >and thresholds. Render only</text>
+<text x="530" y="925" font-size="19" font-weight="400" fill="#254c40" >approved local wording.</text>
+<rect x="942" y="787" width="337" height="175" rx="20" fill="#ffefe1" stroke="#eec8ad" stroke-width="2"/>
+<text x="965" y="829" font-size="25" font-weight="700" fill="#803918" letter-spacing="-.65">Unsupported request</text>
+<text x="965" y="867" font-size="19" font-weight="400" fill="#753e24" >Explain the missing rule or</text>
+<text x="965" y="896" font-size="19" font-weight="400" fill="#753e24" >conflict. Redirect off-topic</text>
+<text x="965" y="925" font-size="19" font-weight="400" fill="#753e24" >questions to Vennora.</text>
+<rect x="1377" y="787" width="351" height="175" rx="20" fill="#ffefe1" stroke="#eec8ad" stroke-width="2"/>
+<text x="1400" y="829" font-size="25" font-weight="700" fill="#803918" letter-spacing="-.65">Policy search mode</text>
+<text x="1400" y="867" font-size="19" font-weight="400" fill="#753e24" >On timeout, invalid output or</text>
+<text x="1400" y="896" font-size="19" font-weight="400" fill="#753e24" >quota limit, use matching</text>
+<text x="1400" y="925" font-size="19" font-weight="400" fill="#753e24" >excerpts and their links.</text>
+<path d="M505 872 H419" fill="none" stroke="#237058" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#normal)"/>
+<path d="M1554 965 V1018 H792 V972" fill="none" stroke="#ad4a1b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8" marker-end="url(#alt)"/>
+<text x="959" y="1005" font-size="17" font-weight="700" fill="#ad4a1b" >Apply the same checks without AI</text>
+<path d="M240 785 V660" fill="none" stroke="#237058" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#normal)"/>
+<text x="254" y="733" font-size="17" font-weight="700" fill="#237058" >Read the source</text>
+<path d="M597 964 V1091" fill="none" stroke="#237058" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#normal)"/>
+<text x="612" y="1059" font-size="17" font-weight="700" fill="#237058" >More details needed</text>
+<rect x="72" y="1101" width="772" height="145" rx="20" fill="#ffffff" stroke="#ceddd3" stroke-width="2"/>
+<text x="95" y="1143" font-size="25" font-weight="700" fill="#123f33" letter-spacing="-.65">Clarification loop</text>
+<text x="95" y="1181" font-size="19" font-weight="400" fill="#466459" >Ask one focused question. The next reply adds the missing fact.</text>
+<text x="95" y="1210" font-size="19" font-weight="400" fill="#466459" >New chat clears the context. A topic change drops stale facts.</text>
+<path d="M210 1099 V1054 H34 V568 H62" fill="none" stroke="#237058" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8" marker-end="url(#normal)"/>
+<text x="87" y="1042" font-size="17" font-weight="700" fill="#237058" >Customer replies</text>
+<path d="M1100 964 V988 H907 V1173 H930" fill="none" stroke="#ad4a1b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#alt)"/>
+<rect x="942" y="1101" width="337" height="145" rx="20" fill="#ffffff" stroke="#ceddd3" stroke-width="2"/>
+<text x="965" y="1143" font-size="25" font-weight="700" fill="#123f33" letter-spacing="-.65">Demo support form</text>
+<text x="965" y="1181" font-size="19" font-weight="400" fill="#466459" >Select “Create demo ticket”.</text>
+<text x="965" y="1210" font-size="19" font-weight="400" fill="#466459" >Edit the fictional summary.</text>
+<rect x="1377" y="1101" width="351" height="145" rx="20" fill="#e3f1e8" stroke="#b2d5c3" stroke-width="2"/>
+<text x="1400" y="1143" font-size="25" font-weight="700" fill="#123f33" letter-spacing="-.65">D1  ·  Ticket</text>
+<text x="1400" y="1181" font-size="19" font-weight="400" fill="#254c40" >Return a reference. Only the</text>
+<text x="1400" y="1210" font-size="19" font-weight="400" fill="#254c40" >same session checks status.</text>
+<path d="M1281 1173 H1367" fill="none" stroke="#237058" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"  marker-end="url(#normal)"/>
+<text x="1329" y="1156" font-size="16" font-weight="700" fill="#237058" text-anchor="middle">Confirm</text>
+<path d="M72 1292 H1728" stroke="#cfdbd2" stroke-width="2"/>
+<text x="72" y="1336" font-size="19" font-weight="600" fill="#16392f" >If D1 is unavailable, the site shows an error and Retry.</text>
+<text x="1728" y="1336" font-size="18" font-weight="400" fill="#466459" text-anchor="end">Chat alone never creates a ticket. Admins can review and update confirmed tickets.</text>
+</svg>

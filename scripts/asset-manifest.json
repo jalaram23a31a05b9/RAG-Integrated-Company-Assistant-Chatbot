@@ -1,0 +1,70 @@
+{
+  "public/images/campus.webp": {
+    "parts": [
+      "images"
+    ],
+    "sha256": "66ea8d6e9075801af98e317471270dbfe3ee2828a0d43a7bef20235a3be9f349"
+  },
+  "public/images/fold.webp": {
+    "parts": [
+      "images"
+    ],
+    "sha256": "85bbde9c6a884e21c66cdc742a743fa4d94e2e957216ae6c8e82f18954eb4462"
+  },
+  "public/images/ghats.webp": {
+    "parts": [
+      "images"
+    ],
+    "sha256": "6b00b1c1a4c63a0ce9d907453665062d6d25d800034a149cf66f444b099208d1"
+  },
+  "public/images/loop.webp": {
+    "parts": [
+      "images"
+    ],
+    "sha256": "dab5fdfd367996eafa054dc06efa996a262e11519e1eb9219e499663d745eb3a"
+  },
+  "public/images/metro.webp": {
+    "parts": [
+      "images"
+    ],
+    "sha256": "716b3379fb8094fcdcdc3b87fbd9b1e5295c4336003cd33e575999b357721564"
+  },
+  "public/images/ridge.webp": {
+    "parts": [
+      "images"
+    ],
+    "sha256": "6e7bf9daa16cf17edf0f4560f1f76e8b68e26dd9dc36812260c7fa483d9491aa"
+  },
+  "public/images/zip.webp": {
+    "parts": [
+      "images"
+    ],
+    "sha256": "5a14c49442592ba9a27c2edacfc1d14716550ce949d90a7eb19422fff09d4286"
+  },
+  "docs/Vennora_Packs.pptx": {
+    "parts": [
+      "talk-1",
+      "talk-2"
+    ],
+    "sha256": "77d8ae7e6d0a298ddb11072a0ef61ee19dc7078e86ab968256ecec47341c537d"
+  },
+  "docs/Vennora_Packs.pdf": {
+    "parts": [
+      "reports"
+    ],
+    "sha256": "5c76d917fbbab62688b40477198b58663d3d35cc58b0a0b774e207a3a4b93712"
+  },
+  "docs/Vennora_Test_Report.pdf": {
+    "parts": [
+      "reports"
+    ],
+    "sha256": "3374215bf43c74d39ff454a7a2f2451d36bae7429b9b8996e698805708c44a1c"
+  },
+  "docs/workflow.png": {
+    "parts": [
+      "diagram-1",
+      "diagram-2"
+    ],
+    "sha256": "109d4e69c02a46d4abfe4a328a9b976bda2684dd42430dad561f5bd319952224"
+  }
+}

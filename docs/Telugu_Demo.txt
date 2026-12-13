@@ -1,0 +1,39 @@
+VENNORA PACKS  /  TARA
+90 sekandla demo  ·  Telugu in English letters
+
+Live demo
+https://vennora-packs.jalaram20072005.workers.dev
+
+1. Home page
+
+“Idi Vennora Packs. Hyderabad lo unna oka kalpita backpack company kosam ee website build chesanu. Customer ki oka rule gurinchi doubt vasthe, Tara ni thana maatallo adagachu. Answer ekkadi nunchi vachindo kuda choodachu.”
+
+2. Products lo Metro ni open cheyyandi
+
+“Search lo Metro ani type chesthanu. Ee bag details lo ‘Ask Tara about this item’ click chesi ‘How big is the laptop sleeve?’ ani aduguthanu. Bag peru malli cheppalsina avasaram ledu.”
+
+3. New chat click chesi okkokkati pampandi
+
+“Naa bag 5 rojula mundu vachindi. Return cheyocha?”
+
+“Tara munduga delivery date ni batti return gaduvu check chesthundi. Tarvatha bag vaadara, original tags unnaya ani aduguthundi.”
+
+“Avunu, vaadaledu. Tags unnayi.”
+
+“Ippudu return review ki request pettachu ani chepthundi. Inspection ayyaka maatrame approval vasthundi. Kinda Returns link click chesthe exact RET-01 rule open avuthundi.”
+
+4. Tara ni malli open cheyyandi
+
+“Refund eppudu vasthundi?”
+
+“Pickup roju nunchi kaadu. Inspection lo approve ayina roju nunchi 5–7 business days paduthundi ani chepthundi. Manam Telugu lipilo adigithe ade lipilo reply isthundi.”
+
+5. Demo ticket chupinchandi
+
+“Student discount undha ani adigithe, daaniki policy lo aadharam ledani Tara chepthundi. Contact page lo Create demo ticket click chesi, oka sample issue raasi, confirm chesthe maatrame reference vasthundi. Daanitho ade session lo status choodachu.”
+
+6. Technical close
+
+“Frontend React, TypeScript tho build chesanu. Cloudflare Worker D1 database lo published rules ni vethiki, sambandhinchina information maatrame Workers AI ki pampisthundi. Final conditions ni server check chesthundi. AI andubatulo lekapothe Policy search mode ani chupisthundi. Admin rule publish chesthe website, Tara rendu kottha version vaadathayi.”
+
+Demo lo nijamaina phone number, email, order number leda payment details vadakandi.
