@@ -8,6 +8,7 @@ import {
   Check,
   FileText,
 } from "lucide-react";
+import type { Rule } from "./common";
 import type { Citation, Lang, Product } from "../server/types";
 import { Spark, api, Dialog, ErrorLine, go, image } from "./common";
 type Reply = {
@@ -69,11 +70,13 @@ function Feedback({
   );
 }
 export function Chat({
+  policies,
   shown,
   close,
   item,
   forget,
 }: {
+  policies: Rule[];
   shown: boolean;
   close: () => void;
   item?: Product;
@@ -94,18 +97,27 @@ export function Chat({
     }
   }, [entries, busy, shown, item]);
 
-  const suggestions = item
-    ? [
-        "Tell me about this item",
-        "How much is shipping?",
-        "What does the warranty cover?",
-      ]
-    : [
-        "Can I return my bag?",
-        "How much is shipping?",
-        "Refund enni rojullo vasthundi?",
-        "నా రిఫండ్ ఎప్పుడు వస్తుంది?",
-      ];
+  const has = (id: string) => policies.some((p) => p.id === id);
+  const suggestions = (
+    item
+      ? [
+          "Tell me about this item",
+          has("SHIP-01") && "How much is shipping?",
+          has("WAR-01") && "What does the warranty cover?",
+        ]
+      : [
+          has("RET-01") && "Can I return my bag?",
+          has("SHIP-01") && "How much is shipping?",
+          has("REF-01") && "Refund enni rojullo vasthundi?",
+          has("REF-01") && "నా రిఫండ్ ఎప్పుడు వస్తుంది?",
+          ...policies
+            .filter((p) => p.id.startsWith("POL-"))
+            .map((p) => p.question),
+          "Which bags do you sell?",
+        ]
+  )
+    .filter((s, i, all): s is string => !!s && all.indexOf(s) === i)
+    .slice(0, 4);
   async function send(question: string, idx?: number) {
     if (busy || !question.trim()) return;
     const product = idx === undefined ? item : entries[idx]?.product;
