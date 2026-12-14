@@ -1,5 +1,11 @@
 import type { Database, Env, Policy } from "./types.ts";
-import { getCatalogue, hydrate, cleanPolicy, publicRule } from "./records.ts";
+import {
+  getCatalogue,
+  hydrate,
+  cleanPolicy,
+  customPolicy,
+  publicRule,
+} from "./records.ts";
 import { personal, istDate } from "./language.ts";
 import { answer } from "./chat.ts";
 
@@ -107,11 +113,13 @@ async function handle(req: Request, env: Env) {
       about: data.company.wording.en,
     });
   }
-  const published = route.match(/^\/policies\/([A-Z]+-01)\/(\d{1,6})$/);
+  const published = route.match(
+    /^\/policies\/([A-Z]+-01|POL-[0-9A-F]{8})\/(\d{1,6})$/,
+  );
   if (published && !write) {
     const row = await db
       .prepare(
-        "SELECT * FROM policies WHERE id=? AND version=? AND state='published' AND effective<=?",
+        "SELECT p.* FROM policies p JOIN policy_status s ON s.id=p.id WHERE p.id=? AND p.version=? AND p.state='published' AND p.effective<=? AND s.deleted_at IS NULL",
       )
       .bind(published[1], +published[2], istDate())
       .first();
@@ -339,54 +347,140 @@ async function handle(req: Request, env: Env) {
     return result(
       (
         await db
-          .prepare("SELECT * FROM policies ORDER BY id ASC,version DESC")
+          .prepare(
+            `SELECT p.*,s.revision,s.deleted_at FROM policies p
+       JOIN policy_status s ON s.id=p.id ORDER BY p.id, p.version DESC`,
+          )
           .all()
       ).results.map(hydrate),
     );
-  if (route === "/admin/draft" && write) {
-    const base = (await getCatalogue(db)).policies.find(
-      (p) => p.id === input.id,
+
+  const conflict = () =>
+    fail(
+      409,
+      "This policy changed. Reload the page and check the latest version.",
     );
-    if (!base || !cleanPolicy(input as Policy, base))
-      return fail(
-        400,
-        "Check fields, translations, numeric ranges and template variables.",
-      );
-    if (input.version !== base.version)
-      return fail(409, "This record changed. Reload the editor.");
+  const invalidCustom = () =>
+    fail(
+      400,
+      "Enter a title and policy text. Use up to 25 search terms. Leave out links, braces, contact details and payment information.",
+    );
+  if (route === "/admin/create" && write) {
+    const p = customPolicy(input);
+    if (!p) return invalidCustom();
+    const id = "POL-" + uid().slice(0, 8).toUpperCase();
     const { meta } = await db
       .prepare(
-        "INSERT INTO policies(id,title,version,effective,state,conditions,wording,keywords) SELECT ?,?,?,?,'draft',?,?,? WHERE EXISTS(SELECT 1 FROM active_policies WHERE id=? AND version=?) ON CONFLICT(id,version) DO UPDATE SET conditions=excluded.conditions,wording=excluded.wording,title=excluded.title WHERE policies.state='draft'",
+        `INSERT OR IGNORE INTO policies(id, version, title, effective, state, conditions, wording, keywords)
+       VALUES(?,1,?,?,'draft','{}',?,?)`,
+      )
+      .bind(id, p.title, istDate(), JSON.stringify(p.wording), p.keywords)
+      .run();
+    return meta.changes
+      ? result({ id, version: 1, state: "draft", revision: 1 }, 201)
+      : conflict();
+  }
+  if (
+    write &&
+    [
+      "/admin/draft",
+      "/admin/publish",
+      "/admin/delete",
+      "/admin/restore",
+    ].includes(route)
+  ) {
+    const id = field(input.id, 16);
+    const { version, revision } = input;
+    if (!Number.isSafeInteger(version) || version < 1)
+      return fail(400, "Version required.");
+    if (!Number.isSafeInteger(revision) || revision < 0) return conflict();
+    // The database checks revision at write time, including edits to the same draft.
+    if (route === "/admin/delete" || route === "/admin/restore") {
+      const remove = route === "/admin/delete";
+      if (input.confirmed !== true)
+        return fail(400, "Please confirm the policy change.");
+      const { meta } = await db
+        .prepare(
+          `UPDATE policy_status SET deleted_at=?,revision=revision+1
+         WHERE id=? AND revision=? AND deleted_at IS ${remove ? "" : "NOT"} NULL
+         AND ?=(SELECT MAX(version) FROM policies WHERE id=?)`,
+        )
+        .bind(
+          remove ? new Date().toISOString() : null,
+          id,
+          revision,
+          version,
+          id,
+        )
+        .run();
+      return meta.changes
+        ? result({ id, deleted: remove, revision: revision + 1 })
+        : conflict();
+    }
+    if (route === "/admin/publish") {
+      const { meta } = await db
+        .prepare(
+          `UPDATE policies SET state='published',effective=? WHERE id=? AND version=? AND state='draft'
+         AND version=COALESCE((SELECT version FROM visible_policies WHERE id=?),0)+1
+         AND EXISTS(SELECT 1 FROM policy_status WHERE id=? AND revision=? AND deleted_at IS NULL)`,
+        )
+        .bind(istDate(), id, version, id, id, revision)
+        .run();
+      return meta.changes
+        ? result({ id, version, state: "published", revision: revision + 1 })
+        : conflict();
+    }
+    const row = await db
+      .prepare(
+        `SELECT p.* FROM policies p JOIN policy_status s ON s.id=p.id
+       WHERE p.id=? AND s.deleted_at IS NULL AND s.revision=? ORDER BY p.version DESC LIMIT 1`,
+      )
+      .bind(id, revision)
+      .first();
+    if (!row || version !== row.version) return conflict();
+    const base = hydrate(row);
+    const custom = id.startsWith("POL-");
+    const p = custom
+      ? customPolicy(input)
+      : cleanPolicy(input as Policy, base)
+        ? {
+            title: input.title.trim(),
+            conditions: input.conditions,
+            wording: input.wording,
+            keywords: base.keywords,
+          }
+        : null;
+    if (!p)
+      return custom
+        ? invalidCustom()
+        : fail(
+            400,
+            "Check the numeric limits, wording and variables in all three languages.",
+          );
+    const next = base.state === "draft" ? version : version + 1;
+    const { meta } = await db
+      .prepare(
+        `INSERT INTO policies(id,title,version,effective,state,conditions,wording,keywords)
+       SELECT ?,?,?,?,'draft',?,?,?
+       WHERE EXISTS(SELECT 1 FROM policy_status WHERE id=? AND revision=? AND deleted_at IS NULL)
+       ON CONFLICT(id,version) DO UPDATE SET conditions=excluded.conditions,wording=excluded.wording,
+         title=excluded.title,keywords=excluded.keywords WHERE policies.state='draft'`,
       )
       .bind(
-        base.id,
-        input.title.trim(),
-        base.version + 1,
+        id,
+        p.title,
+        next,
         istDate(),
-        JSON.stringify(input.conditions),
-        JSON.stringify(input.wording),
-        base.keywords,
-        base.id,
-        base.version,
+        JSON.stringify(p.conditions),
+        JSON.stringify(p.wording),
+        p.keywords,
+        id,
+        revision,
       )
       .run();
     return meta.changes
-      ? result({ id: base.id, version: base.version + 1, state: "draft" })
-      : fail(409, "This version was already published.");
-  }
-  if (route === "/admin/publish" && write) {
-    const id = field(input.id, 16);
-    if (!Number.isSafeInteger(input.version))
-      return fail(400, "Version required.");
-    const { meta } = await db
-      .prepare(
-        "UPDATE policies SET state='published',effective=? WHERE id=? AND version=? AND state='draft' AND version=(SELECT version+1 FROM active_policies WHERE id=?)",
-      )
-      .bind(istDate(), id, input.version, id)
-      .run();
-    return meta.changes
-      ? result({ id, version: input.version, state: "published" })
-      : fail(409, "No matching draft. Refresh before publishing.");
+      ? result({ id, version: next, state: "draft", revision: revision + 1 })
+      : conflict();
   }
   return fail(404, "No such API route.");
 }

@@ -247,7 +247,7 @@ test("Isolated draft RET 7 → 10, publication, FAQ, archive and fresh Tara v2",
   await admin("admin/login", { secret: env.ADMIN_SECRET });
   const ret = (await admin("admin/policies")).find((p) => p.id === "RET-01");
   ret.conditions.days = 10;
-  await admin("admin/draft", ret);
+  const draft = await admin("admin/draft", ret);
   const chat = () =>
     browser()("chat", { message: "Day 8 unused tagged bag, can I return?" });
   const policy = async () =>
@@ -255,7 +255,7 @@ test("Isolated draft RET 7 → 10, publication, FAQ, archive and fresh Tara v2",
   assert.match((await policy()).body, /day 7/);
   assert.match((await chat()).text, /closed/);
   await req("policies/RET-01/2", null, 404);
-  await admin("admin/publish", { id: "RET-01", version: 2 });
+  await admin("admin/publish", draft);
   assert.equal((await policy()).version, 2);
   assert.match((await policy()).body, /day 10/);
   const r = await chat();
@@ -439,4 +439,170 @@ test("Genuine semantic choice is confined to a retrieved product field", async (
   });
   assert.equal(r.mode, "Workers AI");
   assert.match(r.text, /620 g/);
+});
+
+const gift = {
+  title: "Gift wrapping",
+  wording: {
+    question: { en: "Can you wrap a gift?" },
+    body: {
+      en: "Gift wrapping costs ₹25 per order.",
+      te: "గిఫ్ట్ ప్యాకింగ్ ధర ₹25.",
+      rom: "Gift packing kharchu ₹25.",
+    },
+  },
+  keywords: "gift wrap, గిఫ్ట్ ప్యాకింగ్, gift packing",
+};
+async function manager() {
+  const { env, req, browser } = setup();
+  const admin = browser();
+  await admin("admin/login", { secret: env.ADMIN_SECRET });
+  const row = async (id) =>
+    (await admin("admin/policies")).find((p) => p.id === id);
+  return { env, req, browser, admin, row };
+}
+test("Policy mutations require an admin session, same origin and valid text", async () => {
+  const { req, admin } = await manager();
+  for (const action of ["create", "draft", "publish", "delete", "restore"]) {
+    await req("admin/" + action, gift, 401);
+    await admin("admin/" + action, gift, 403, {
+      origin: "https://other.invalid",
+    });
+  }
+  for (const p of [
+    {},
+    { ...gift, title: "  " },
+    { ...gift, title: "<script>" },
+    { ...gift, keywords: "https://example.com" },
+    { ...gift, wording: { body: { en: "{missing}" } } },
+    { ...gift, wording: { body: { en: "a".repeat(521) } } },
+  ]) {
+    await admin("admin/create", p, 400);
+  }
+  assert.equal((await admin("admin/policies")).length, 7);
+});
+test("Custom policy draft, publication, translated answers, editing and version links", async () => {
+  const { req, admin, row, browser } = await manager();
+  const created = await admin(
+    "admin/create",
+    { ...gift, id: "RET-01", state: "published" },
+    201,
+  );
+  const { id } = created;
+  assert.match(id, /^POL-[A-F0-9]{8}$/);
+  assert.equal(created.state, "draft");
+  const ask = (message) => browser()("chat", { message });
+  const live = async () =>
+    (await req("catalogue")).policies.find((p) => p.id === id);
+  assert.equal(await live(), undefined);
+  assert.deepEqual((await ask("Do you offer gift wrapping?")).sources, []);
+  await req("policies/" + id + "/1", null, 404);
+  const first = await row(id);
+  const draft = await admin("admin/draft", {
+    ...first,
+    title: "Gift wrapping policy",
+  });
+  assert.equal(draft.version, 1);
+  await admin("admin/publish", created, 409);
+  await admin("admin/draft", first, 409);
+  await admin("admin/delete", { ...first, confirmed: true }, 409);
+  await admin("admin/publish", draft);
+  assert.equal((await live()).question, gift.wording.question.en);
+  for (const [message, lang] of [
+    ["Is gift wrapping offered?", "en"],
+    ["Can you wrap a gift?", "en"],
+    ["Gift packing undi?", "rom"],
+    ["గిఫ్ట్ ప్యాకింగ్ ఎంత?", "te"],
+  ]) {
+    const r = await ask(message);
+    assert.equal(r.text, gift.wording.body[lang]);
+    assert.equal(r.sources[0].href, "/policies?version=1#" + id);
+  }
+  const v2 = await admin("admin/draft", {
+    ...(await row(id)),
+    wording: { body: { en: "Wraps cost ₹35." } },
+  });
+  assert.equal(v2.version, 2);
+  assert.equal((await live()).body, gift.wording.body.en);
+  await admin("admin/publish", v2);
+  assert.equal((await live()).body, "Wraps cost ₹35.");
+  assert.equal((await ask("Gift wrapping undi?")).text, "Wraps cost ₹35.");
+  assert.equal((await req("policies/" + id + "/1")).body, gift.wording.body.en);
+  assert.equal((await req("policies/" + id + "/2")).body, "Wraps cost ₹35.");
+});
+test("Delete hides every version and the draft. Restore preserves the exact public and private versions", async () => {
+  const { env, admin, req, row } = await manager();
+  const id = "RET-01";
+  const live = await row(id);
+  live.conditions.days = 12;
+  const v2 = await admin("admin/draft", live);
+  await admin("admin/publish", v2);
+  const edited = await row(id);
+  edited.conditions.days = 19;
+  const v3 = await admin("admin/draft", edited);
+  await req("chat", { message: "Can I return a bag?" });
+  await admin("admin/delete", v3, 400);
+  await admin("admin/delete", { ...v3, confirmed: true });
+  env.DB.db.exec(sql);
+  assert.equal(
+    (await req("policies")).some((p) => p.id === id),
+    false,
+  );
+  for (const n of [1, 2, 3]) await req("policies/" + id + "/" + n, null, 404);
+  for (const message of ["Day 8 with tags", "What is the return policy?"]) {
+    assert.deepEqual((await req("chat", { message })).sources, []);
+  }
+  const hidden = await row(id);
+  assert.ok(hidden.deleted_at);
+  await admin("admin/publish", hidden, 409);
+  await admin("admin/draft", hidden, 409);
+  await admin("admin/restore", { ...hidden, confirmed: true });
+  await admin("admin/publish", v3, 409);
+  assert.match((await req("policies/" + id + "/1")).body, /day 7/);
+  assert.match((await req("policies/" + id + "/2")).body, /day 12/);
+  await req("policies/" + id + "/3", null, 404);
+  assert.equal((await row(id)).conditions.days, 19);
+  assert.equal(
+    (await req("chat", { message: "What is the return policy?" })).sources[0]
+      .version,
+    2,
+  );
+});
+test("An empty policy list leaves the shop, admin and ticket service available", async () => {
+  const { req, admin, row } = await manager();
+  const draft = await admin("admin/create", gift, 201);
+  for (const p of await admin("admin/policies"))
+    await admin("admin/delete", { ...p, confirmed: true });
+  assert.deepEqual((await req("catalogue")).policies, []);
+  assert.equal((await req("products")).length, 6);
+  assert.deepEqual(
+    (await req("chat", { message: "Support hours?" })).sources,
+    [],
+  );
+  await req("tickets", { summary: "A demo ticket", confirmed: true }, 201);
+  const archived = await row(draft.id);
+  await admin("admin/restore", { ...archived, confirmed: true });
+  assert.deepEqual(await req("policies"), []);
+  await admin("admin/publish", await row(draft.id));
+  assert.deepEqual(
+    (await req("policies")).map((p) => p.id),
+    [draft.id],
+  );
+});
+test("Previously unsupported topics use new approved policies until deleted", async () => {
+  const { admin, req, row } = await manager();
+  const ask = () => req("chat", { message: "Do you offer student discounts?" });
+  const p = await admin(
+    "admin/create",
+    {
+      title: "Student discount",
+      wording: { body: { en: "Students receive 5% off." } },
+    },
+    201,
+  );
+  assert.deepEqual((await ask()).sources, []);
+  await admin("admin/publish", p);
+  assert.equal((await ask()).text, "Students receive 5% off.");
+  await admin("admin/delete", { ...(await row(p.id)), confirmed: true });
+  assert.deepEqual((await ask()).sources, []);
 });

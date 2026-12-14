@@ -18,7 +18,7 @@ The retrieval step uses keyword ranking and conversation context. It requires no
 > **Tara** · Meeru 7 rojullo return request pettachu. Final approval bag inspection meeda depend avuthundi.<br>
 > [Returns · RET-01 · v1](https://vennora-packs.jalaram20072005.workers.dev/policies?version=1#RET-01)
 
-**Release checks** · All 47 automated tests and 17 live chat cases passed. The live administrator signed in and verified the policy editor and ticket controls. Tests that publish policies or change a ticket status ran in an isolated database. The live return window remains seven days.
+**Policy management** · The administrator can add, edit, publish, delete and restore policies. The automated suite covers 52 cases, including private drafts, old citations, stale edits and the empty catalogue. Policy changes run against an isolated test database. The original release evidence covers 47 tests and 17 live chat cases.
 
 This is a portfolio demo. Browsing and chat require no sign-in. The bag compares prices. The site does not take payments, fulfil orders, send email or operate a real support desk. Use fictional ticket details.
 
@@ -64,7 +64,14 @@ The live demo already has a private administrator sign-in. For your own Worker, 
 
 An authenticated owner using the CLI can also run `npx wrangler secret put ADMIN_SECRET` and enter the value interactively. Keep it out of shared files and shell history. See [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/).
 
-Choose a rule, edit its numeric conditions or localized wording and click **Save draft**. The draft remains private. Review all three languages, then choose **Publish**. Fixed values and template variables are checked on the server. Publishing is a conditional update. The active view picks the highest effective published version per ID. The next read, including a new chat turn, uses it. Existing open help and policy pages recheck on navigation, when visible again and at one-minute intervals. Earlier citations retain their version. Publishing does not rewrite the chat already on screen.
+Choose **Manage policies** on the Policies page or open [Administration](https://vennora-packs.jalaram20072005.workers.dev/admin). Sign in to manage the policy list.
+
+- **Add policy** requires a title and English answer. You can add an FAQ question, comma-separated search phrases and Telugu or Romanized Telugu translations. Blank translations use the English answer. Tara matches the policy title, FAQ or one of the phrases and cites the approved text. These policies are informational. The seven built-in policies also support conditional decisions.
+- **Edit** opens the current rule or its private draft. For built-in rules, use the numerical fields for thresholds and keep the template variables and fixed numbers in each translation.
+- **Save draft** keeps changes private. Check the saved text, then choose **Publish**. You can also close the editor and return via **Edit draft**. Reload if another editor changed the same policy.
+- **Delete** asks for confirmation. It hides every version from the public site, earlier citation links and future answers. Use **Deleted policies → Restore** to bring back the last published version. Drafts stay private.
+
+The next request uses the latest published version. Open policy and help pages refresh on navigation, on return to the tab and once per minute while visible. Earlier messages stay as written. When a policy is edited, previous citations retain their version.
 
 To reproduce the ten-day example safely, run `npm test` or use only the local admin. Change `RET-01 → days` from 7 to 10. Day 8 stays closed while the draft is private, then becomes eligible for a review after publication when the item is unused and tagged. Keep the public demo at seven days.
 
@@ -81,6 +88,7 @@ To reproduce the ten-day example safely, run `npm test` or use only the local ad
 | `server/model.ts` | Workers AI JSON schema, input selection, result validation and timeout |
 | `db/catalogue.ts`, `scripts/seed.mjs` | Initial data and generator for `db/seed.sql`, using insert-if-absent statements |
 | `migrations/0001_schema.sql` | SQLite schema, indexes and active policy view |
+| `migrations/0002_policy_management.sql` | Policy visibility, revision tracking and a view for public reads |
 
 For each turn, Tara reads the small published corpus from D1. Multilingual keyword matches, product context and the previous topic determine a shortlist. Only relevant passages and structured facts accompany the question to the model. The model returns an intent, observed and missing fact keys, matching IDs and an approved answer choice. The server checks schema membership, source IDs and the relationship between the selected intent and the retrieved record. It can use the selection to disambiguate a question or highlight a product field.
 
@@ -93,7 +101,8 @@ Invalid results, timeouts, unavailable bindings and quota exhaustion show **Poli
 | D1 record | What persists |
 | --- | --- |
 | `policies` | Stable ID and version, effective date, publication state, structured conditions, approved wording by language, title and keywords |
-| `active_policies` | View over effective published versions. No public draft lookup |
+| `active_policies` | Latest effective publication for each policy ID |
+| `policy_status`, `visible_policies` | Per-policy revision and deletion time, plus current publications excluding deleted records |
 | `products` and `company` | Six items with INR prices and specs, plus approved company information |
 | `sessions` | Hash of a random session token, expiry, admin timeout, current topic and facts, recent turn IDs and sources |
 | `tickets` | Random reference, owner-session hash, confirmed demo summary, status and timestamp |
@@ -119,9 +128,11 @@ All paths use the same origin. POST bodies are JSON. Keep the session cookie bet
 | `POST /api/tickets` | A user-confirmed fictional summary with `"confirmed":true` |
 | `GET /api/tickets`, `GET /api/tickets/<ref>` | List or inspect tickets in the same session |
 | `POST /api/admin/login`, `POST /api/admin/logout` | Passphrase sign-in and sign-out |
-| `GET /api/admin/policies` | Private policy history including drafts |
-| `POST /api/admin/draft` | Full edited record with the current published version number |
-| `POST /api/admin/publish` | Existing draft ID and version |
+| `GET /api/admin/policies` | Policy history with private drafts, deletion dates and revisions |
+| `POST /api/admin/create` | New draft, e.g. `{"title":"Gift wrapping","wording":{"body":{"en":"Gift wrapping is available."}},"keywords":"gift wrap, wrapping"}` |
+| `POST /api/admin/draft` | Edited latest record with its ID, version and revision |
+| `POST /api/admin/publish` | Draft ID, version and revision from the last save |
+| `POST /api/admin/delete`, `POST /api/admin/restore` | Latest ID, version, revision and `"confirmed":true` |
 | `GET /api/admin/tickets`, `POST /api/admin/tickets` | Review recent tickets or set the reference and status to Open, In review or Resolved |
 
 Local examples using an ephemeral cookie file in a POSIX shell
@@ -146,7 +157,7 @@ npm run smoke -- https://vennora-packs.jalaram20072005.workers.dev
 node scripts/boundaries.mjs https://vennora-packs.jalaram20072005.workers.dev
 ```
 
-`npm run verify` runs type checking, 47 automated tests and a production build. Tests use Node’s test runner, separate in-memory SQLite databases and injected model responses for failure cases. Each live script uses synthetic questions and creates no tickets or policy changes. The smoke script expects RET-01 v1 and reports exit code 2 if no supported answer used AI. Running either remote script uses free account capacity. The release evidence in `docs/evidence` includes the test output and the live answer modes.
+`npm run verify` runs type checking, 52 automated tests and a production build. Tests use Node’s test runner, separate in-memory SQLite databases and injected model responses for failure cases. Each live script uses synthetic questions and creates no tickets or policy changes. The smoke script expects RET-01 v1 and reports exit code 2 if no supported answer used AI. Running either remote script uses free account capacity. The release evidence in `docs/evidence` includes the test output and the live answer modes.
 
 ## Deployment and free usage
 

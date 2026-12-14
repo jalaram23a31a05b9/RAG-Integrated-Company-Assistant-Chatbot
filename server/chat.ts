@@ -35,6 +35,43 @@ function match(s: string, terms: string) {
     return s.includes(k) ? n + Math.min(9, k.length) : n;
   }, 0);
 }
+// Match complete terms. A short alias such as COD must never match "code".
+function findCustom(message: string, policies: Catalogue["policies"]) {
+  const normalize = (v: string) =>
+    v
+      .normalize("NFC")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
+      .trim()
+      .replace(/\bpolicies\b/g, "policy")
+      .replace(/\b([a-z]{3,}[^s\s])s\b/g, "$1");
+  const question = " " + normalize(message) + " ";
+  const hits = policies
+    .filter((p) => p.id.startsWith("POL-"))
+    .map((p) => {
+      const title = normalize(p.title)
+        .replace(/\b(policy|vennora|rule)\b/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const aliases = [
+        title,
+        normalize(p.wording.question.en),
+        ...p.keywords.split("|").map(normalize),
+      ];
+      const score = message.includes(p.id.toLowerCase())
+        ? 1000
+        : Math.max(
+            0,
+            ...aliases.map((a) =>
+              a && question.includes(" " + a + " ") ? a.length : 0,
+            ),
+          );
+      return { id: p.id, score };
+    })
+    .filter((p) => p.score > 0)
+    .sort((a, b) => b.score - a.score);
+  return hits;
+}
 function productPhrase(p: Product, lang: Lang, s: string, choice = "") {
   const price = copy(lang, "price") + " " + formatPrice(p.price);
   const vals = Object.entries(p.specs);
@@ -100,7 +137,11 @@ export async function answer(
     )
   )
     return safe("unrelated", false);
+  const custom = findCustom(s, data.policies);
+  if (custom.length > 1 && custom[0].score === custom[1].score)
+    return safe("unknown");
   if (
+    !custom.length &&
     /student (?:discount|offer)|discount (?:code|coupon)|discounts?\b(?!ed)|promo code|festival offer|exchange|cash on delivery|\bcod\b|coupon|emi\b|డిస్కౌంట్|ఆఫర్|discount und|waterproof|water resistant|rain cover|lifetime|restock|business discount|expedited|express shipping|customiz|repair cost|change.{0,12}address/.test(
       s,
     ) &&
@@ -125,6 +166,7 @@ export async function answer(
       s,
     );
   const scored = data.policies
+    .filter((p) => !p.id.startsWith("POL-"))
     .map((p) => ({
       id: p.id,
       score: match(s, p.keywords) + (s.includes(p.id.toLowerCase()) ? 40 : 0),
@@ -201,6 +243,7 @@ export async function answer(
       /arriv|deliver|receiv|on opening|wrong|incorrect|vach|వచ్చ|డెలివ/.test(s))
   )
     topic = DMG;
+  else if (custom.length) topic = custom[0].id;
   else if (has(CAN)) topic = CAN;
   else if (has(REF)) topic = REF;
   else if (has(WAR)) topic = WAR;
@@ -275,7 +318,7 @@ export async function answer(
     if (r)
       return {
         id,
-        intent: topics[id],
+        intent: topics[id] || "policy",
         version: r.version,
         text: phrase(r, "question", "en") + " " + phrase(r, "body", "en"),
       };
@@ -423,12 +466,14 @@ export async function answer(
       else if (facts.hours != null && facts.hours <= Number(c.hours))
         text = t("open");
       else {
-        text = t("late");
+        text = byId.has(WAR)
+          ? t("late")
+          : t("body") + " " + copy(lang, "unknown");
         cite(WAR);
       }
     } else if (topic === CAN) {
       if (facts.sent === true) {
-        text = t("sent");
+        text = byId.has(RET) ? t("sent") : t("body");
         cite(RET);
       } else if (facts.sent === false) {
         text = t("before");

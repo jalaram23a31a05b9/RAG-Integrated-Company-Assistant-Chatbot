@@ -166,7 +166,8 @@ function App() {
   useEffect(() => {
     refresh();
     document.title =
-      (detail?.name ||
+      ((pathname === "/admin" && "Administration") ||
+        detail?.name ||
         links.find(([href]) => href === pathname)?.[1] ||
         "Vennora") + " · Vennora Packs";
   }, [url, detail?.name]);
@@ -422,16 +423,21 @@ function App() {
               </div>
               <div>
                 {[
-                  ["Shipping & delivery", Truck, "SHIP-01"],
-                  ["Returns & refunds", PackageCheck, "RET-01"],
-                  ["Support hours", MessageCircle, "HELP-01"],
-                ].map(([name, Icon, id]: any) => (
-                  <a href={"/policies#" + id} key={id}>
-                    <Icon size={23} />
-                    {name}
-                    <span>{id}</span>
-                  </a>
-                ))}
+                  [Truck, "SHIP-01"],
+                  [PackageCheck, "RET-01"],
+                  [MessageCircle, "HELP-01"],
+                ].map(([Icon, id]: any) => {
+                  const rule = rules.find((p) => p.id === id);
+                  return (
+                    rule && (
+                      <a href={"/policies#" + id} key={id}>
+                        <Icon size={23} />
+                        {rule.title}
+                        <span>{id}</span>
+                      </a>
+                    )
+                  );
+                })}
               </div>
             </section>
           </>
@@ -552,7 +558,7 @@ function App() {
               <Policies policies={rules} url={url} />
             ) : pathname === "/help" ? (
               <Help policies={rules} ask={() => ask()} />
-            ) : pathname === "/contact" && support ? (
+            ) : pathname === "/contact" ? (
               <Contact policy={support} ask={() => ask()} />
             ) : pathname === "/admin" ? (
               <Suspense fallback={<p>Loading…</p>}>
@@ -630,9 +636,11 @@ function App() {
                   <a className="btn primary" href="/products">
                     Browse products
                   </a>
-                  <a href="/policies#SHIP-01" className="textlink">
-                    Shipping policy
-                  </a>
+                  {rules.some((r) => r.id === "SHIP-01") && (
+                    <a href="/policies#SHIP-01" className="textlink">
+                      Shipping policy
+                    </a>
+                  )}
                 </div>
               </>
             ) : (
@@ -645,6 +653,7 @@ function App() {
         </Dialog>
       )}
       <Chat
+        policies={rules}
         shown={panel === "Tara"}
         close={close}
         item={item}

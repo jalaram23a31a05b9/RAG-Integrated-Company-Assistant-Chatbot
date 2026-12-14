@@ -10,7 +10,7 @@ import {
 import { api, ErrorLine } from "./common";
 import type { Rule } from "./common";
 import type { Ticket } from "../server/types";
-export function Contact({ policy, ask }: { policy: Rule; ask: () => void }) {
+export function Contact({ policy, ask }: { policy?: Rule; ask: () => void }) {
   const [draft, setDraft] = useState(false),
     [summary, setSummary] = useState(""),
     [tickets, setTickets] = useState<Ticket[]>([]),
@@ -53,10 +53,14 @@ export function Contact({ policy, ask }: { policy: Rule; ask: () => void }) {
       <div>
         <span className="kicker">Contact</span>
         <h1>Demo support</h1>
-        <p>{policy.body}</p>
-        <a href={"/policies#" + policy.id} className="inline">
-          Support · {policy.id}
-        </a>
+        {policy && (
+          <>
+            <p>{policy.body}</p>
+            <a href={"/policies#" + policy.id} className="inline">
+              {policy.title} · {policy.id}
+            </a>
+          </>
+        )}
         <p>Need help with a product or policy?</p>
         <button className="btn outline" onClick={ask}>
           <Sparkles size={18} /> Ask Tara
@@ -197,6 +201,9 @@ export function Policies({ policies, url }: { policies: Rule[]; url: string }) {
         <div>
           <span className="kicker">Customer guide</span>
           <h1>Policies</h1>
+          <a href="/admin" className="inline">
+            Manage policies
+          </a>
         </div>
         <label>
           Read in{" "}
@@ -211,6 +218,10 @@ export function Policies({ policies, url }: { policies: Rule[]; url: string }) {
         </label>
       </div>
       {error && <ErrorLine msg={error} retry={() => location.reload()} />}
+      {id && !active && (
+        <p role="status">This policy is no longer available.</p>
+      )}
+      {!policies.length && <p>No policies are published right now.</p>}
       <div className="policyLayout">
         <nav aria-label="Policy sections">
           {policies.map((p) => (
@@ -304,7 +315,7 @@ export function Help({ policies, ask }: { policies: Rule[]; ask: () => void }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Try “refund” or “RET-01”"
+            placeholder="Search a topic or policy ID"
           />
         </label>
         {list.map((p) => (
@@ -322,13 +333,17 @@ export function Help({ policies, ask }: { policies: Rule[]; ask: () => void }) {
             </a>
           </details>
         ))}
-        {!list.length && (
-          <p>
-            No matching answers.{" "}
-            <button className="textlink" onClick={() => setQuery("")}>
-              Show all questions
-            </button>
-          </p>
+        {!policies.length ? (
+          <p>No policies are published right now.</p>
+        ) : (
+          !list.length && (
+            <p>
+              No matching answers.{" "}
+              <button className="textlink" onClick={() => setQuery("")}>
+                Show all questions
+              </button>
+            </p>
+          )
         )}
       </div>
     </div>
