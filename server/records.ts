@@ -1,3 +1,4 @@
+import { personal } from "./language.ts";
 import type {
   Policy,
   Lang,
@@ -15,12 +16,11 @@ export function hydrate(row: any): Policy {
 }
 export async function getCatalogue(db: Database): Promise<Catalogue> {
   const [rules, items, biz] = await Promise.all([
-    db.prepare("SELECT * FROM active_policies ORDER BY id").all(),
+    db.prepare("SELECT * FROM visible_policies ORDER BY id").all(),
     db.prepare("SELECT * FROM products ORDER BY rowid").all(),
     db.prepare("SELECT * FROM company WHERE id=?").bind("ABOUT").first(),
   ]);
-  if (!biz || !items.results.length || !rules.results.length)
-    throw Error("No active catalogue");
+  if (!biz || !items.results.length) throw Error("No active catalogue");
   return {
     policies: rules.results.map(hydrate),
     products: items.results.map(
@@ -36,7 +36,8 @@ export function phrase(rule: Policy, key = "body", lang: Lang = "en") {
     startTime: hour(Number(rule.conditions.start)),
     endTime: hour(Number(rule.conditions.end)),
   };
-  return rule.wording[key][lang].replace(/\{(\w+)\}/g, (_s, k) =>
+  const line = rule.wording[key];
+  return (line[lang] || line.en).replace(/\{(\w+)\}/g, (_s, k) =>
     String(fields[k]),
   );
 }
@@ -51,6 +52,52 @@ export function publicRule(r: Policy) {
     body: phrase(r),
     rom: phrase(r, "body", "rom"),
     te: phrase(r, "body", "te"),
+  };
+}
+// Free-text policies cannot set rule conditions or introduce template variables.
+export function customPolicy(input: any) {
+  const clean = (v: unknown, max: number) => {
+    if (
+      typeof v !== "string" ||
+      v.length > max ||
+      /[<>{}]|\bcredit card\b/i.test(v) ||
+      personal(v)
+    )
+      return null;
+    return v.trim();
+  };
+  const title = clean(input.title, 65);
+  const terms = clean(input.keywords ?? "", 500);
+  if (!title || !/[\p{L}\p{N}]/u.test(title) || terms === null) return null;
+  const keywords = [
+    ...new Set(
+      terms
+        .toLowerCase()
+        .normalize("NFC")
+        .split(/[,|]/)
+        .map((k) => k.trim().replace(/\s+/g, " "))
+        .filter(Boolean),
+    ),
+  ];
+  if (
+    keywords.length > 25 ||
+    keywords.some((k) => k.length > 80 || !/[\p{L}\p{N}]/u.test(k))
+  )
+    return null;
+  const body = input.wording?.body;
+  const en = clean(body?.en, 520),
+    te = clean(body?.te ?? "", 520),
+    rom = clean(body?.rom ?? "", 520);
+  const question = clean(input.wording?.question?.en ?? "", 160);
+  if (!en || te === null || rom === null || question === null) return null;
+  return {
+    title,
+    keywords: keywords.join("|"),
+    conditions: {},
+    wording: {
+      question: { en: question || title, te: "", rom: "" },
+      body: { en, te, rom },
+    },
   };
 }
 export const cleanPolicy = (r: Policy, base: Policy) => {
@@ -68,7 +115,9 @@ export const cleanPolicy = (r: Policy, base: Policy) => {
   const sameKeys = (a: object, b: object) =>
     a &&
     typeof a === "object" &&
-    Object.keys(a).sort().join("|") === Object.keys(b).sort().join("|");
+    !Array.isArray(a) &&
+    Object.keys(a).length === Object.keys(b).length &&
+    Object.keys(b).every((k) => Object.hasOwn(a, k));
   if (
     !sameKeys(r.conditions, base.conditions) ||
     !sameKeys(r.wording, base.wording)
